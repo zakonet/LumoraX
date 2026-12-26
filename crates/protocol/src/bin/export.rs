@@ -3,7 +3,10 @@ fn main() {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../packages/shared/src/protocol.ts");
     if std::env::args().any(|s| s == "--check") {
-        let actual = std::fs::read_to_string(&path).expect("run pnpm protocol first");
+        // A Windows checkout may hold CRLF line endings; compare content, not EOLs.
+        let actual = std::fs::read_to_string(&path)
+            .expect("run pnpm protocol first")
+            .replace("\r\n", "\n");
         assert_eq!(
             actual, content,
             "generated protocol types are stale; run pnpm protocol"
